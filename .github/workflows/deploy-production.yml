@@ -91,17 +91,19 @@ jobs:
 
           compose=(docker compose --env-file .env -f docker-compose.yml -f docker-compose.production.yml)
           "${compose[@]}" config --quiet
-          for attempt in 1 2 3; do
+          max_attempts=5
+          for ((attempt = 1; attempt <= max_attempts; attempt++)); do
             if APP_VERSION="$app_version" DEPLOY_VERSION="$deploy_version" GIT_COMMIT="$expected_sha" \
               "${compose[@]}" build --pull; then
               break
             fi
-            if [[ "$attempt" -eq 3 ]]; then
-              echo "Docker build failed after 3 attempts" >&2
+            if [[ "$attempt" -eq "$max_attempts" ]]; then
+              echo "Docker build failed after $max_attempts attempts" >&2
               exit 1
             fi
-            echo "Docker build attempt $attempt failed; retrying..." >&2
-            sleep 10
+            retry_delay=$((attempt * 30))
+            echo "Docker build attempt $attempt of $max_attempts failed; retrying in ${retry_delay}s..." >&2
+            sleep "$retry_delay"
           done
           DEPLOYED_AT="$deployed_at" "${compose[@]}" up -d --remove-orphans
           REMOTE
