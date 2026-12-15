@@ -41,7 +41,8 @@ that was tested, and checks `https://www.ninelens.com/up` and the homepage.
 
 6. Run the workflow manually from `main`. Check the Actions log and the live
    site. The job copies the tested commit from the workflow runner to the
-   server over SSH before building.
+   server over SSH before building. Docker builds retry up to five times with
+   increasing delays to tolerate transient registry or DNS failures.
 
 Once manual deployments work, add a `push` trigger for `main` to the workflow if
 every merge should request a production deployment. Keep the `production`
