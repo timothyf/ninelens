@@ -9,10 +9,9 @@ that was tested, and checks `https://www.ninelens.com/up` and the homepage.
 
 ## One-time setup
 
-1. Keep the server's repository checkout on `main`, with a clean tracked working
-   tree and its existing `.env` file in the repository root. The deploy user
-   needs permission to run Docker Compose and to pull the repository. Keep
-   `.env` on the server; do not add it to GitHub Actions secrets.
+1. Keep the server's deployment directory with its existing `.env` file in the
+   repository root. The deploy user needs permission to run Docker Compose.
+   Keep `.env` on the server; do not add it to GitHub Actions secrets.
 2. Create a dedicated SSH key for GitHub Actions, add its public key to the
    deploy user's `~/.ssh/authorized_keys` on the server, and put its private key
    in the GitHub environment secret `PROD_SSH_KEY`. Limit this account's access
@@ -38,11 +37,11 @@ that was tested, and checks `https://www.ninelens.com/up` and the homepage.
    | --- | --- |
    | `PROD_HOST` | Server's Tailscale IPv4 address (`tailscale ip -4` on the server) |
    | `PROD_USER` | Dedicated deploy user's login |
-   | `PROD_DIR` | Absolute path to the server's repository checkout |
+   | `PROD_DIR` | Absolute path to the server's deployment directory |
 
 6. Run the workflow manually from `main`. Check the Actions log and the live
-   site. The job fails before building if the server checkout is dirty, is not
-   on `main`, or pulls a different commit from the one the workflow tested.
+   site. The job copies the tested commit from the workflow runner to the
+   server over SSH before building.
 
 Once manual deployments work, add a `push` trigger for `main` to the workflow if
 every merge should request a production deployment. Keep the `production`

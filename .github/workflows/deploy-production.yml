@@ -74,6 +74,11 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+          printf -v sync_command 'set -euo pipefail; cd %q; test -f .env; find . -mindepth 1 -maxdepth 1 ! -name .env ! -name .git -exec rm -rf {} +; tar -xf -' "$DEPLOY_DIR"
+          git archive --format=tar "$GITHUB_SHA" | \
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -i ~/.ssh/id_ed25519 -- "$DEPLOY_USER@$DEPLOY_HOST" "$sync_command"
+
           printf -v remote_command 'bash -se -- %q %q %q %q' "$DEPLOY_DIR" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$APP_VERSION"
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
             -i ~/.ssh/id_ed25519 -- "$DEPLOY_USER@$DEPLOY_HOST" "$remote_command" <<'REMOTE'
@@ -83,13 +88,6 @@ jobs:
           deploy_version="$3"
           app_version="$4"
           deployed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-
-          test -f .env
-          test "$(git branch --show-current)" = main
-          git diff --quiet
-          git diff --cached --quiet
-          git pull --ff-only origin main
-          test "$(git rev-parse HEAD)" = "$expected_sha"
 
           compose=(docker compose --env-file .env -f docker-compose.yml -f docker-compose.production.yml)
           "${compose[@]}" config --quiet
