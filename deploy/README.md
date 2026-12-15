@@ -63,6 +63,15 @@ against the live server before changing them.
 
 ## View production container logs
 
+Administrators can open **Admin → Logs** for the latest Rails requests and
+background-job logs, search the loaded lines, or enable refresh every ten
+seconds. The API reads at most 512 KB and returns at most 2,000 lines per
+request. Production continues logging to stdout and also writes to
+`log/production.log`, rotating at 10 MB with three files retained. This local
+history starts after deployment of the viewer and resets when the backend
+container is replaced. It does not include proxy, database, or relay logs;
+use the container viewer below for those services on the Docker host.
+
 The production Compose override runs Dozzle on the server's loopback interface
 at port 9999. To open it from your computer, create an SSH tunnel to the server
 and visit `http://localhost:9999`:

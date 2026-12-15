@@ -15,6 +15,7 @@ import AdminScheduleSyncCard from '../components/admin/AdminScheduleSyncCard.vue
 import AdminSyncConfirmationDialog from '../components/admin/AdminSyncConfirmationDialog.vue'
 import AdminTaskCard from '../components/admin/AdminTaskCard.vue'
 import AdminTaskResult from '../components/admin/AdminTaskResult.vue'
+import AdminLogs from '../components/admin/AdminLogs.vue'
 import AdminUserManagement from '../components/admin/AdminUserManagement.vue'
 import { useAdminSyncWorkflows } from '../composables/useAdminSyncWorkflows'
 import { useGameDetailsAutomation } from '../composables/useGameDetailsAutomation'
@@ -40,6 +41,7 @@ const adminTabs = [
   { id: 'operations', label: 'Daily in-season' },
   { id: 'local-imports', label: 'Local File Imports' },
   { id: 'users', label: 'User Access' },
+  { id: 'logs', label: 'Logs' },
 ]
 const activeAdminTab = ref('operations')
 
@@ -538,6 +540,8 @@ async function closeDatabaseDetails() {
       </ol>
       <p class="admin-runbook__note"><strong>Not daily:</strong> local CSV imports, dated roster snapshots, and rebuilding player positions are maintenance tools to use when data needs correction or verification.</p>
     </aside>
+
+    <AdminLogs v-if="activeAdminTab === 'logs'" />
 
     <AdminUserManagement v-if="activeAdminTab === 'users'" />
 

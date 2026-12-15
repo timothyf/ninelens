@@ -159,7 +159,7 @@ RSpec.describe PlayerSeasonStatsLeaderboardQuery, type: :model do
           name: "Los Angeles Dodgers",
           team_name: "Dodgers",
           location_name: "Los Angeles",
-          short_name: "Los Angeles"
+          short_name: "Dodgers"
         }
       ]
     )

@@ -46,8 +46,10 @@ Rails.application.configure do
   # by default for real deployments, with an explicit opt-out for that stack.
   config.force_ssl = ENV.fetch("FORCE_SSL", "true") == "true"
 
-  # Log to STDOUT by default
-  config.logger = ActiveSupport::Logger.new(STDOUT)
+  # Keep Docker logs and a bounded local history for the administrator log viewer.
+  stdout_logger = ActiveSupport::Logger.new(STDOUT)
+  file_logger = ActiveSupport::Logger.new(Rails.root.join("log/production.log"), 3, 10.megabytes)
+  config.logger = ActiveSupport::BroadcastLogger.new(stdout_logger, file_logger)
     .tap  { |logger| logger.formatter = ::Logger::Formatter.new }
     .then { |logger| ActiveSupport::TaggedLogging.new(logger) }
 

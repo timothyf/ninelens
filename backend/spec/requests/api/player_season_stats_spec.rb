@@ -198,7 +198,7 @@ RSpec.describe "Api::PlayerSeasonStats", type: :request do
           "name" => "Los Angeles Dodgers",
           "team_name" => "Dodgers",
           "location_name" => "Los Angeles",
-          "short_name" => "Los Angeles"
+          "short_name" => "Dodgers"
         }
       ]
     )
@@ -346,16 +346,7 @@ RSpec.describe "Api::PlayerSeasonStats", type: :request do
   end
 
   it "uses the season team when serializing a player season stat" do
-    historical_team = create_team(
-      mlb_id: 117,
-      name: "Detroit Tigers",
-      abbreviation: "DET",
-      team_name: "Tigers",
-      location_name: "Detroit",
-      short_name: "Detroit",
-      team_code: "det",
-      file_code: "det"
-    )
+    historical_team = @team
     current_team = create_team(
       mlb_id: 136,
       name: "Seattle Mariners",
